@@ -12,7 +12,11 @@ Turn a horizontal podcast or interview into captioned vertical Reels, Shorts and
 | 📱 Phone quick-start | [Phone Reels pack.md](Phone%20Reels%20pack.md) |
 | 🎬 Sample input video (CC0) | [media/sample-podcast.mp4](media/sample-podcast.mp4) · [live](https://google-collab-for-video.fly.dev/media/sample-podcast.mp4) |
 | 📲 Sample vertical Reel | [media/sample-reel.mp4](media/sample-reel.mp4) · [live](https://google-collab-for-video.fly.dev/media/sample-reel.mp4) |
+| 💻 GitHub repo | https://github.com/rifaterdemsahin/google-collab-for-video |
+| 🛠 Fly.io dashboard | https://fly.io/apps/google-collab-for-video |
 | ❓ Colab limits FAQ | https://research.google.com/colaboratory/faq.html |
+
+The live guide has an animated colour-shifting header, gradient text, scroll-reveal sections, colour-coded steps and a scroll progress bar. Animations switch off automatically when *reduce motion* is turned on.
 
 ## How to use Google Colab to create videos
 
