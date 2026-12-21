@@ -57,7 +57,9 @@
   .btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 10px 30px -8px var(--c2)}
   .btn.alt{background:rgba(255,255,255,.06);backdrop-filter:blur(6px)}
   .btn.alt:hover{box-shadow:0 10px 30px -8px var(--c5)}
-  h2{background:linear-gradient(90deg,#fff,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+  h2{color:#fff;display:inline-block;position:relative;padding-bottom:6px}
+  h2::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;border-radius:3px;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3));transform-origin:left;animation:grow 1.2s ease both}
+  @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
   .card{transition:transform .25s,border-color .25s,box-shadow .25s}
   .card:hover{transform:translateY(-4px);border-color:var(--c1);box-shadow:0 18px 40px -20px var(--c1)}
   .g3 .card:nth-child(1){border-top:4px solid var(--c1)}
@@ -94,53 +96,55 @@
   <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
   <h1>Make short videos with <span>Google Colab</span></h1>
   <p>Turn a horizontal podcast or interview into captioned 9:16 Reels, Shorts and TikToks. You only need a browser (a phone works) and a free Google account. Nothing to install.</p>
-  <a class="btn" href="https://colab.research.google.com/github/rifaterdemsahin/google-collab-for-video/blob/main/phone-reels.ipynb" target="_blank" rel="noopener">Open in Colab</a>
-  <a class="btn alt" href="phone-reels.ipynb" download>Download notebook</a>
-  <a class="btn alt" href="https://github.com/rifaterdemsahin/google-collab-for-video" target="_blank" rel="noopener">GitHub repo</a>
-  <br><a class="btn alt" href="docs/notebook.html">How the notebook works</a>
-  <a class="btn alt" href="docs/quickstart.html">Quick start explained</a>
+  <a class="btn" href="https://colab.research.google.com/github/rifaterdemsahin/google-collab-for-video/blob/main/phone-reels.ipynb" target="_blank" rel="noopener">🚀 Open in Colab</a>
+  <a class="btn alt" href="phone-reels.ipynb" download>📓 Download notebook</a>
+  <a class="btn alt" href="https://github.com/rifaterdemsahin/google-collab-for-video" target="_blank" rel="noopener">🐙 GitHub repo</a>
+  <br><a class="btn alt" href="docs/architecture.html">🏗️ Architecture &amp; MacBook vs Colab</a>
+  <a class="btn alt" href="docs/notebook.html">🧠 How the notebook works</a>
+  <a class="btn alt" href="docs/quickstart.html">📱 Quick start explained</a>
 </header>
 
 <main>
 
 <section class="reveal">
-  <h2>What is Google Colab?</h2>
+  <h2>☁️ What is Google Colab?</h2>
   <p class="lead">Colab is a free Jupyter notebook that runs on Google's computers instead of yours.</p>
   <div class="grid g3">
-    <div class="card"><b>Free compute in the cloud</b><br>You get a temporary Linux machine with Python, FFmpeg and enough disk to process video. Paid tiers add GPUs and longer sessions.</div>
-    <div class="card"><b>Notebook = recipe</b><br>Each cell is one step. The <em>Phone Reels</em> notebook hides the code behind forms, so you tap play buttons and answer short prompts.</div>
-    <div class="card"><b>AI tools included</b><br>The notebook installs Whisper for speech-to-text and a small Qwen model that picks the best moments. Then FFmpeg cuts, crops and captions the clips.</div>
+    <div class="card"><b>🖥️ Free compute in the cloud</b><br>You get a temporary Linux machine with Python, FFmpeg and enough disk to process video. Paid tiers add GPUs and longer sessions.</div>
+    <div class="card"><b>📒 Notebook = recipe</b><br>Each cell is one step. The <em>Phone Reels</em> notebook hides the code behind forms, so you tap play buttons and answer short prompts.</div>
+    <div class="card"><b>🤖 AI tools included</b><br>The notebook installs Whisper for speech-to-text and a small Qwen model that picks the best moments. Then FFmpeg cuts, crops and captions the clips.</div>
   </div>
 </section>
 
 <section class="reveal">
-  <h2>How to create videos, step by step</h2>
+  <h2>🎬 How to create videos, step by step</h2>
   <p class="lead">Open the notebook, then tap the five play buttons in order. Let each step finish before you start the next one.</p>
   <div class="card">
     <ol class="steps">
-      <li><b>Set up</b>Choose the free <strong>CPU</strong> runtime and run cell 1. It downloads Whisper, FFmpeg tools, face detection and model weights. Wait until it says <strong>Ready</strong>. Keep the tab open, and stop if Colab asks you to pay.</li>
-      <li><b>Add video</b>Pick <strong>1 Phone upload</strong> for an MP4 or MOV up to 250 MB, or <strong>2 Google Drive</strong> for larger files (up to 12 GB). The video should be horizontal, in English, SDR, and H.264 or HEVC. Wait for <strong>Video ready</strong>.</li>
-      <li><b>Find clips</b>Pick <strong>1 Automatic</strong> to transcribe with Whisper. Set <strong>Target clips</strong> (1–5) and, if you like, write a <strong>Direction</strong> in up to 180 characters:
+      <li><b>⚙️ Set up</b>Choose the free <strong>CPU</strong> runtime and run cell 1. It downloads Whisper, FFmpeg tools, face detection and model weights. Wait until it says <strong>Ready</strong>. Keep the tab open, and stop if Colab asks you to pay.</li>
+      <li><b>📤 Add video</b>Pick <strong>1 Phone upload</strong> for an MP4 or MOV up to 250 MB, or <strong>2 Google Drive</strong> for larger files (up to 12 GB). The video should be horizontal, in English, SDR, and H.264 or HEVC. Wait for <strong>Video ready</strong>.</li>
+      <li><b>🔎 Find clips</b>Pick <strong>1 Automatic</strong> to transcribe with Whisper. Set <strong>Target clips</strong> (1–5) and, if you like, write a <strong>Direction</strong> in up to 180 characters:
         <blockquote>Find three clips for somebody who wants to start a business but doesn't know what to sell. Keep the practical advice and the reason behind it together.</blockquote></li>
-      <li><b>Make Reels</b>Pick a style: <code>1</code> bold checklist, <code>2</code> white and red editorial, <code>3</code> phone message, <code>4</code> split screen. Then pick framing: <code>1</code> automatic, <code>2</code> single speaker, <code>3</code> two-person podcast (keeps the full width). Watch each preview.</li>
-      <li><b>Download</b>Save the ZIP of 720×1280 MP4s before you close Colab. Then disconnect and delete the runtime.</li>
+      <li><b>🎨 Make Reels</b>Pick a style: <code>1</code> bold checklist, <code>2</code> white and red editorial, <code>3</code> phone message, <code>4</code> split screen. Then pick framing: <code>1</code> automatic, <code>2</code> single speaker, <code>3</code> two-person podcast (keeps the full width). Watch each preview.</li>
+      <li><b>📥 Download</b>Save the ZIP of 720×1280 MP4s before you close Colab. Then disconnect and delete the runtime.</li>
     </ol>
   </div>
   <p>To change the look, run <strong>Make Reels</strong> again with a different style number. You keep the same clips. To pick a different moment, run <strong>Find clips</strong> again and put the words you remember hearing into Direction.</p>
 </section>
 
 <section class="reveal">
-  <h2>The files, explained</h2>
+  <h2>📂 The files, explained</h2>
   <p class="lead">Each file has its own page with a detailed walkthrough.</p>
   <div class="grid g3">
-    <a class="card" href="docs/notebook.html" style="text-decoration:none;color:inherit"><b>phone-reels.ipynb →</b><br>The Colab notebook: every cell, how clips are found, ranked, framed, captioned and encoded, plus caching, safety and the refactor.</a>
-    <a class="card" href="docs/quickstart.html" style="text-decoration:none;color:inherit"><b>phone-reels-quickstart.md →</b><br>The phone guide: what each instruction says, why it's there, and which code enforces it.</a>
-    <a class="card" href="https://github.com/rifaterdemsahin/google-collab-for-video/blob/main/src/phone_reels_engine.py" style="text-decoration:none;color:inherit"><b>src/phone_reels_engine.py ↗</b><br>The commented engine the notebook is built from, with a build script and an equivalence test.</a>
+    <a class="card" href="docs/architecture.html" style="text-decoration:none;color:inherit"><b>🏗️ Architecture →</b><br>How the pieces connect, from your phone to the Colab VM to Fly.io, and how running it on a MacBook Pro compares.</a>
+    <a class="card" href="docs/notebook.html" style="text-decoration:none;color:inherit"><b>📓 phone-reels.ipynb →</b><br>The Colab notebook: every cell, how clips are found, ranked, framed, captioned and encoded, plus caching, safety and the refactor.</a>
+    <a class="card" href="docs/quickstart.html" style="text-decoration:none;color:inherit"><b>📱 phone-reels-quickstart.md →</b><br>The phone guide: what each instruction says, why it's there, and which code enforces it.</a>
+    <a class="card" href="https://github.com/rifaterdemsahin/google-collab-for-video/blob/main/src/phone_reels_engine.py" style="text-decoration:none;color:inherit"><b>🧠 src/phone_reels_engine.py ↗</b><br>The commented engine the notebook is built from, with a build script and an equivalence test.</a>
   </div>
 </section>
 
 <section class="reveal">
-  <h2>Example: a copyright-free sample video</h2>
+  <h2>🎞️ Example: a copyright-free sample video</h2>
   <p class="lead">I made this sample for this guide and release it under <strong>CC0 / public domain</strong>. The narration is computer-generated and the graphics come from a generator, so no third-party footage or music is used. Download it and use it for your first test run.</p>
   <div class="demo">
     <div class="card">
@@ -158,10 +162,10 @@
 </section>
 
 <section class="reveal">
-  <h2>Pros and cons</h2>
+  <h2>⚖️ Pros and cons</h2>
   <div class="grid g2">
     <div class="card">
-      <h3 style="margin-top:0;color:var(--ok)">Pros</h3>
+      <h3 style="margin-top:0;color:var(--ok)">👍 Pros</h3>
       <ul class="pro">
         <li><b>Free.</b> The CPU runtime costs nothing, and there are no subscriptions or watermarks.</li>
         <li><b>Works on any device.</b> It runs in a phone or Chromebook browser because Google's machine does the work.</li>
@@ -172,7 +176,7 @@
       </ul>
     </div>
     <div class="card">
-      <h3 style="margin-top:0;color:var(--bad)">Cons</h3>
+      <h3 style="margin-top:0;color:var(--bad)">👎 Cons</h3>
       <ul class="con">
         <li><b>Sessions don't last.</b> Free runtimes disconnect when idle or after a few hours, and the files are deleted.</li>
         <li><b>CPU is slow.</b> Transcribing a 60-minute episode can take a long time without a GPU.</li>
@@ -186,7 +190,7 @@
 </section>
 
 <section class="reveal">
-  <h2>When to use it, where and how</h2>
+  <h2>🧭 When to use it, where and how</h2>
   <div class="card" style="overflow-x:auto">
     <table>
       <tr><th>Situation</th><th>Use Colab?</th><th>Where / how</th></tr>
@@ -202,7 +206,7 @@
 </section>
 
 <section class="reveal">
-  <h2>Tips</h2>
+  <h2>💡 Tips</h2>
   <div class="card">
     <ul>
       <li>For a first try, record yourself answering one question for about a minute. Hold the phone sideways and turn HDR off.</li>
@@ -215,6 +219,7 @@
 
 </main>
 <footer>
+  🏗️ <a href="docs/architecture.html">Architecture</a> · 📓 <a href="docs/notebook.html">Notebook</a> · 📱 <a href="docs/quickstart.html">Quick start</a><br>
   Sample media © none, released as CC0 1.0 (public domain). ·
   <a href="https://github.com/rifaterdemsahin/google-collab-for-video">Source on GitHub</a> ·
   <a href="https://research.google.com/colaboratory/faq.html">Colab FAQ &amp; limits</a>

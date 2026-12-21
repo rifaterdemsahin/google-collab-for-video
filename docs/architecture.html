@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture & MacBook Pro vs Colab — Google Colab for Video</title>
+<meta name="description" content="How Phone Reels is built, from the phone to the Colab VM to Fly.io, and how making the same videos on a MacBook Pro compares.">
+<link rel="stylesheet" href="site.css">
+<style>
+  nav.top{position:sticky;top:0;z-index:8;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:10px;background:rgba(11,16,32,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav.top a{color:var(--ink);text-decoration:none;padding:6px 12px;border-radius:8px;font-size:15px}
+  nav.top a:hover,nav.top a.on{background:rgba(139,92,246,.25)}
+  h3{margin:24px 0 6px}
+  /* architecture diagram */
+  .arch{display:grid;grid-template-columns:1fr 2.2fr 1.2fr;gap:16px;align-items:stretch}
+  @media(max-width:820px){.arch{grid-template-columns:1fr}}
+  .zone{border-radius:14px;padding:16px;border:1px dashed var(--line);position:relative}
+  .zone>.label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:10px;font-weight:700}
+  .z-user{background:rgba(139,92,246,.07);border-color:rgba(139,92,246,.5)}
+  .z-vm{background:rgba(16,185,129,.06);border-color:rgba(16,185,129,.5)}
+  .z-ext{background:rgba(245,158,11,.06);border-color:rgba(245,158,11,.5)}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:15px;transition:transform .2s,border-color .2s}
+  .box:hover{transform:translateY(-2px);border-color:var(--c1)}
+  .box b{display:block}
+  .box small{color:var(--mute);display:block;line-height:1.4}
+  .vmgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .vmgrid .box{margin:0}
+  .wide{grid-column:1/-1}
+  .arrow{text-align:center;color:var(--mute);font-size:14px;margin:4px 0 10px}
+  .arrow span{display:inline-block;animation:nudge 1.6s ease-in-out infinite}
+  @keyframes nudge{50%{transform:translateY(4px)}}
+  /* pipeline flow */
+  .pipe{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .pipe .box{flex:1 1 170px;margin:0;text-align:center}
+  .pipe .to{font-size:22px;color:var(--c2);animation:slide 1.6s ease-in-out infinite}
+  @keyframes slide{50%{transform:translateX(4px)}}
+  @media(max-width:700px){.pipe .to{transform:rotate(90deg);width:100%;text-align:center;animation:none}}
+  /* compare */
+  .vs{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center}
+  @media(max-width:700px){.vs{grid-template-columns:1fr}}
+  .vs .big{font-size:56px;text-align:center}
+  .vs .mid{font-size:28px;font-weight:800;color:var(--c3);text-align:center}
+  td.win{background:rgba(16,185,129,.10)}
+  .k{white-space:nowrap;font-weight:600}
+  pre{background:#0f1530;border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto;font-size:14px;line-height:1.5}
+  .note{border-left:4px solid var(--c3);padding:10px 14px;background:rgba(245,158,11,.08);border-radius:0 10px 10px 0}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<nav class="top">
+  <a href="../">🏠 Home</a>
+  <a class="on" href="architecture.html">🏗️ Architecture</a>
+  <a href="notebook.html">📓 Notebook explained</a>
+  <a href="quickstart.html">📱 Quick start explained</a>
+  <a href="https://colab.research.google.com/github/rifaterdemsahin/google-collab-for-video/blob/main/phone-reels.ipynb" target="_blank" rel="noopener">🚀 Open in Colab ↗</a>
+</nav>
+<header>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <h1>🏗️ <span>Architecture</span><br>💻 MacBook Pro vs ☁️ Colab</h1>
+  <p>How the pieces fit together, from the phone in your hand to a free Google VM to this website on Fly.io. And whether you'd be better off making the same videos on your own MacBook Pro.</p>
+  <a class="btn" href="#big-picture">🗺️ See the diagram</a>
+  <a class="btn alt" href="#compare">⚖️ Jump to the comparison</a>
+</header>
+
+<main>
+
+<section class="reveal" id="big-picture">
+  <h2>🗺️ The big picture</h2>
+  <p class="lead">There are three zones. Your device only shows the interface. Every heavy step happens on a temporary Google VM. The tools are downloaded once per session from pinned, hash-checked sources.</p>
+  <div class="arch">
+    <div class="zone z-user">
+      <div class="label">👤 You</div>
+      <div class="box"><b>📱 Phone or laptop browser</b><small>Taps the play buttons, answers prompts, picks the video, plays previews, saves the ZIP</small></div>
+      <div class="arrow"><span>⬇️ HTTPS</span></div>
+      <div class="box"><b>🌐 colab.research.google.com</b><small>The notebook UI. It sends each cell to the VM and streams back the output</small></div>
+      <div class="arrow"><span>⬇️ optional</span></div>
+      <div class="box"><b>📁 Google Drive</b><small>Mounted <strong>read-only</strong> for files over 250 MB. One file is copied</small></div>
+    </div>
+
+    <div class="zone z-vm">
+      <div class="label">☁️ Colab VM: Linux x86-64, free CPU runtime, temporary</div>
+      <div class="vmgrid">
+        <div class="box wide"><b>🐍 Python kernel + 🧠 engine</b><small>The notebook's globals (<code>READY → EPISODE → PICKS → LATEST</code>) and <code>phone_reels_engine.py</code>, loaded by cell 1</small></div>
+        <div class="box"><b>🗣️ Whisper base.en</b><small>faster-whisper in an <em>isolated</em> Python subprocess, int8, 2 threads, offline</small></div>
+        <div class="box"><b>🦙 llama.cpp + Qwen3-VL-4B</b><small>CPU subprocess, temperature 0, output limited by a grammar</small></div>
+        <div class="box"><b>🙂 OpenCV YuNet</b><small>Face detection on 5 sample frames, for Automatic framing</small></div>
+        <div class="box"><b>🎞️ FFmpeg ×2</b><small>A decoder and an encoder, piped through Python, which draws the captions</small></div>
+        <div class="box wide"><b>💾 /content/phone_reels_cpu_v1</b><small>Tools, models, the video, the WAV, cached transcripts, rankings, renders and ZIPs. <strong>Deleted when the session ends</strong></small></div>
+      </div>
+    </div>
+
+    <div class="zone z-ext">
+      <div class="label">📦 Pinned downloads (setup only)</div>
+      <div class="box"><b>🤗 Hugging Face</b><small>Whisper base.en files and the Qwen GGUF (about 2.4 GB), pinned to exact commits</small></div>
+      <div class="box"><b>🐙 GitHub releases</b><small>llama.cpp build <code>b13171</code>, Ubuntu x64</small></div>
+      <div class="box"><b>🐍 PyPI</b><small><code>faster-whisper==1.2.1</code>, pre-built wheels only</small></div>
+      <div class="box"><b>🧩 OpenCV Zoo</b><small>The YuNet face model (optional)</small></div>
+      <div class="box"><b>🔐 SHA-256 check</b><small>Every file is hash-verified before it's used</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="reveal">
+  <h2>🔄 Data flow, stage by stage</h2>
+  <div class="card" style="overflow-x:auto">
+    <table>
+      <tr><th>Stage</th><th>In</th><th>What runs</th><th>Out (cached on the VM)</th></tr>
+      <tr><td class="k">⚙️ 1 Set up</td><td>Nothing</td><td>Runtime checks, pip install, pinned downloads, self-tests</td><td>Tools and models (~3 GB)</td></tr>
+      <tr><td class="k">📤 2 Add video</td><td>MP4/MOV from 📱 or 📁</td><td>ffprobe validation, ffmpeg audio extraction</td><td><code>master.mp4</code>, <code>speech.wav</code> (16 kHz mono)</td></tr>
+      <tr><td class="k">🔎 3 Find clips</td><td>WAV, optional SRT/VTT/TXT, Direction</td><td>🗣️ Whisper in 3-minute windows → scoring → 🦙 Qwen ranking → edges moved into silence</td><td><code>words.json</code>, <code>rank_*.json</code>, <code>picks.json</code></td></tr>
+      <tr><td class="k">🎨 4 Make Reels</td><td>Picks, style, framing</td><td>🙂 faces → 🖼️ caption artwork → 🔊 loudness → 🎞️ encode → ✅ verify</td><td><code>Reel-NN-….mp4</code>, <code>Reels-style-N.zip</code></td></tr>
+      <tr><td class="k">📥 5 Download</td><td>ZIP</td><td><code>files.download()</code></td><td>📱 the ZIP on your device</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="reveal">
+  <h2>🎞️ Inside the render step</h2>
+  <p class="lead">Frames flow through without ever being stored on disk, so memory stays flat even for a 45-second clip.</p>
+  <div class="pipe">
+    <div class="box"><b>🎬 ffmpeg decode</b><small>seek → 24 fps → scale or crop → raw RGB</small></div>
+    <div class="to">➡️</div>
+    <div class="box"><b>🐍 Python compositor</b><small>pastes each frame onto that moment's caption artwork (Pillow)</small></div>
+    <div class="to">➡️</div>
+    <div class="box"><b>🎞️ ffmpeg encode</b><small>H.264 CRF 18 + AAC 160k, loudnorm −16 LUFS</small></div>
+    <div class="to">➡️</div>
+    <div class="box"><b>✅ check_film()</b><small>codec, 720×1280, exact frame count, full decode</small></div>
+  </div>
+</section>
+
+<section class="reveal">
+  <h2>🧱 Repo, build and website</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3 style="margin-top:0">📓 Notebook path</h3>
+<pre>🧠 src/phone_reels_engine.py
+      │  🔧 scripts/build_notebook.py
+      ▼
+📓 phone-reels.ipynb
+      │  git push
+      ▼
+🐙 GitHub
+      │  🚀 "Open in Colab" link
+      ▼
+☁️ Colab VM</pre>
+      <p><small>🧪 <code>tests/test_equivalence.py</code> checks that the engine still matches the original before it's rebuilt.</small></p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">🌐 Website path</h3>
+<pre>📄 index.html + docs/ + media/
+      │  🐳 Dockerfile (nginx:alpine)
+      ▼
+🪂 fly deploy ──▶ Fly.io machine (lhr)
+                     │  auto stop / auto start
+                     ▼
+     https://google-collab-for-video.fly.dev</pre>
+      <p><small>A static site only: no backend, no database, nothing personal stored. The machine sleeps when idle.</small></p>
+    </div>
+  </div>
+</section>
+
+<section class="reveal" id="compare">
+  <h2>⚖️ MacBook Pro vs Colab</h2>
+  <div class="vs card">
+    <div><div class="big">💻</div><p style="text-align:center"><b>Run it on your MacBook Pro</b><br><small style="color:var(--mute)">Apple silicon, your own disk, your own power</small></p></div>
+    <div class="mid">VS</div>
+    <div><div class="big">☁️</div><p style="text-align:center"><b>Run it in Google Colab</b><br><small style="color:var(--mute)">A free, temporary Linux VM in a browser tab</small></p></div>
+  </div>
+
+  <div class="card" style="overflow-x:auto;margin-top:18px">
+    <table>
+      <tr><th></th><th>💻 MacBook Pro (local)</th><th>☁️ Colab (this solution)</th></tr>
+      <tr><td class="k">💰 Cost</td><td>Free to run once you own the laptop</td><td class="win">Free (CPU tier). Nothing to buy</td></tr>
+      <tr><td class="k">🧰 Setup</td><td>Install Homebrew, ffmpeg, Python, llama.cpp and models yourself, and keep them updated</td><td class="win">One play button. Pinned versions are installed for you every time</td></tr>
+      <tr><td class="k">⚡ Speed</td><td class="win">Usually much faster: many CPU cores, plus the Apple GPU (Metal) for llama.cpp and Apple-optimised Whisper ports</td><td>The engine uses 2 threads on a shared CPU VM. Long episodes take a while</td></tr>
+      <tr><td class="k">🧠 Hardware</td><td class="win">8–16+ cores and 16 GB+ unified memory, depending on the model</td><td>Whatever the free tier gives you. Usually a couple of vCPUs and roughly 12 GB RAM, not guaranteed</td></tr>
+      <tr><td class="k">⏱️ Time limits</td><td class="win">None. Runs as long as you like</td><td>Idle sessions disconnect, a session lasts 12 hours at most, and free limits change</td></tr>
+      <tr><td class="k">💾 Storage</td><td class="win">Files and cached models stay between runs</td><td>Everything, including the ~3 GB of models, is re-downloaded every session</td></tr>
+      <tr><td class="k">🔒 Privacy</td><td class="win">The footage never leaves your laptop</td><td>The footage is processed on Google's servers. Drive access can expose other files</td></tr>
+      <tr><td class="k">📱 Works from a phone</td><td>No</td><td class="win">Yes, which is the whole point of the notebook</td></tr>
+      <tr><td class="k">📤 Getting the video in</td><td class="win">It's already on your disk, with no upload limit</td><td>Upload ≤ 250 MB, or copy from Drive (≤ 12 GB)</td></tr>
+      <tr><td class="k">🔁 Reproducible</td><td>Depends on what you installed and when</td><td class="win">Same pinned tool versions every run</td></tr>
+      <tr><td class="k">🔋 Battery and heat</td><td>Long renders drain the battery and spin the fans</td><td class="win">Your device just shows a web page</td></tr>
+      <tr><td class="k">🛠️ Works today?</td><td>⚠️ Needs a small port (see below). The notebook targets Linux and Colab</td><td class="win">✅ Yes</td></tr>
+    </table>
+  </div>
+  <p><small>Speed comparisons here are general expectations from the hardware, not benchmarks of this notebook. The free Colab tier's resources vary by session.</small></p>
+</section>
+
+<section class="reveal">
+  <h2>🍎 Making these videos on a MacBook Pro</h2>
+  <div class="note"><b>⚠️ The notebook doesn't run on macOS as it is.</b> <code>setup_runtime()</code> requires a Linux x86-64 Colab VM. It uses <code>google.colab</code> for uploads, Drive and downloads, and it downloads an Ubuntu build of llama.cpp. Colab's "Connect to a local runtime" option would still fail the Linux check. Running it locally means changing those parts. The pipeline itself (Whisper → scoring → Qwen → ffmpeg) is portable.</div>
+  <h3>Option A 🧑‍💻 Port the engine (most control)</h3>
+<pre># 1. tools (Homebrew)
+brew install ffmpeg llama.cpp python
+
+# 2. Python environment
+python3 -m venv ~/reels && source ~/reels/bin/activate
+pip install faster-whisper pillow numpy matplotlib opencv-python
+
+# 3. models: download the same pinned Whisper base.en files and Qwen GGUF
+#    listed in src/phone_reels_engine.py (WHISPER_FILES, MODEL_WEIGHTS)</pre>
+  <p>Then change these parts of <code>src/phone_reels_engine.py</code>:</p>
+  <ul>
+    <li>🖥️ <code>setup_runtime()</code>: drop the Linux/Colab check, set <code>ROOT</code> to a folder such as <code>~/reels</code>, and point <code>QBIN</code> at the Homebrew llama.cpp binary instead of the Ubuntu archive.</li>
+    <li>📤 <code>add_video()</code>: replace <code>files.upload_file</code> and <code>drive.mount</code> with a file path on your disk.</li>
+    <li>📥 Download: the ZIP is already on your disk, so skip <code>files.download</code>.</li>
+    <li>⚡ Optional: give Whisper and llama.cpp more than 2 threads. Homebrew's llama.cpp uses the Apple GPU through Metal, and an Apple-optimised Whisper (for example whisper.cpp or MLX Whisper) is faster than faster-whisper on CPU.</li>
+  </ul>
+  <p>Run <code>tests/test_equivalence.py</code> after porting. Its stand-ins for Whisper and Qwen let you confirm the scoring, captions and rendering haven't changed.</p>
+
+  <h3>Option B 🎛️ Use a desktop editor</h3>
+  <p>DaVinci Resolve, Final Cut Pro, Premiere or CapCut on the Mac give you a real timeline, B-roll, music and colour. Many have auto-captions and auto-reframe. You pick the moments yourself, and in exchange you get full creative control. A good hybrid: let Colab find and rough-cut the clips, then polish your favourite in an editor.</p>
+
+  <h3>Option C ☁️ Keep using Colab from the Mac</h3>
+  <p>Open the notebook in Safari or Chrome on the MacBook. You get the same zero-setup flow, with your laptop staying cool. This is the right choice when you don't want to maintain a local toolchain.</p>
+</section>
+
+<section class="reveal">
+  <h2>🧭 Which should you choose?</h2>
+  <div class="grid g3">
+    <div class="card"><b>☁️ Choose Colab when…</b><ul>
+      <li>📱 you're on a phone, tablet or Chromebook</li>
+      <li>🆓 you want zero setup and nothing installed</li>
+      <li>🎯 you make a few clips from an episode now and then</li>
+      <li>🔁 you want the exact same tool versions every time</li></ul></div>
+    <div class="card"><b>💻 Choose the MacBook Pro when…</b><ul>
+      <li>🔒 the footage is confidential or for a client</li>
+      <li>⏱️ episodes are long or you process many each week</li>
+      <li>📦 files are larger than you want to upload</li>
+      <li>🧑‍💻 you're comfortable maintaining Homebrew and Python</li></ul></div>
+    <div class="card"><b>🤝 Use both when…</b><ul>
+      <li>✂️ Colab finds and rough-cuts the moments</li>
+      <li>🎨 a Mac editor adds B-roll, music and grading</li>
+      <li>🧪 you prototype in Colab, then port the engine to run locally in batches</li></ul></div>
+  </div>
+</section>
+
+</main>
+<footer>
+  🏠 <a href="../">Home</a> · 📓 <a href="notebook.html">Notebook explained</a> · 📱 <a href="quickstart.html">Quick start explained</a> ·
+  🐙 <a href="https://github.com/rifaterdemsahin/google-collab-for-video">Source on GitHub</a>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>
