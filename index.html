@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google Colab for Video — Turn a podcast into Reels for free</title>
+<meta name="description" content="How to use Google Colab to turn a horizontal video into captioned vertical clips, with a copyright-free example, pros and cons, and when to use it.">
+<style>
+  :root{--bg:#0b1020;--panel:#141b33;--ink:#e8ecf8;--mute:#9aa4c3;--accent:#8b5cf6;--accent2:#fbbf24;--ok:#34d399;--bad:#f87171;--line:#26304f}
+  *{box-sizing:border-box}
+  body{margin:0;font:17px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  a{color:#c4b5fd}
+  header{padding:64px 20px 40px;text-align:center;background:radial-gradient(ellipse at top,#312e81 0%,var(--bg) 70%)}
+  header h1{font-size:clamp(30px,5vw,52px);line-height:1.1;margin:0 0 14px}
+  header p{color:var(--mute);max-width:680px;margin:0 auto 26px;font-size:19px}
+  .btn{display:inline-block;padding:12px 20px;border-radius:10px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;margin:4px}
+  .btn.alt{background:transparent;border:1px solid var(--line);color:var(--ink)}
+  main{max-width:980px;margin:0 auto;padding:0 20px 60px}
+  section{margin:56px 0}
+  h2{font-size:28px;margin:0 0 6px}
+  h2+p.lead{color:var(--mute);margin-top:0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .grid{display:grid;gap:18px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  ol.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+  ol.steps li{counter-increment:s;position:relative;padding:16px 16px 16px 64px;border-bottom:1px solid var(--line)}
+  ol.steps li:before{content:counter(s);position:absolute;left:14px;top:14px;width:34px;height:34px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-weight:700}
+  ol.steps b{display:block}
+  video{width:100%;border-radius:10px;background:#000;display:block}
+  .demo{display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:start}
+  @media(max-width:700px){.demo{grid-template-columns:1fr}}
+  .tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute);margin-bottom:8px}
+  ul.pro li::marker{content:"✔  ";color:var(--ok)}
+  ul.con li::marker{content:"✖  ";color:var(--bad)}
+  ul{padding-left:22px}
+  table{width:100%;border-collapse:collapse;font-size:16px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--mute);font-weight:600}
+  code{background:#0f1530;border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:.92em}
+  blockquote{margin:12px 0;padding:12px 16px;border-left:3px solid var(--accent2);background:#0f1530;border-radius:0 8px 8px 0;color:#f3e8c4}
+  footer{color:var(--mute);text-align:center;padding:30px 20px;border-top:1px solid var(--line);font-size:15px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Make short videos with Google Colab</h1>
+  <p>Turn a horizontal podcast or interview into captioned 9:16 Reels, Shorts and TikToks. You only need a browser (a phone works) and a free Google account. Nothing to install.</p>
+  <a class="btn" href="https://colab.research.google.com/github/rifaterdemsahin/google-collab-for-video/blob/main/Phone%20Reels.ipynb" target="_blank" rel="noopener">Open in Colab</a>
+  <a class="btn alt" href="Phone%20Reels.ipynb" download>Download notebook</a>
+  <a class="btn alt" href="https://github.com/rifaterdemsahin/google-collab-for-video" target="_blank" rel="noopener">GitHub repo</a>
+</header>
+
+<main>
+
+<section>
+  <h2>What is Google Colab?</h2>
+  <p class="lead">Colab is a free Jupyter notebook that runs on Google's computers instead of yours.</p>
+  <div class="grid g3">
+    <div class="card"><b>Free compute in the cloud</b><br>You get a temporary Linux machine with Python, FFmpeg and enough disk to process video. Paid tiers add GPUs and longer sessions.</div>
+    <div class="card"><b>Notebook = recipe</b><br>Each cell is one step. The <em>Phone Reels</em> notebook hides the code behind forms, so you tap play buttons and answer short prompts.</div>
+    <div class="card"><b>AI tools included</b><br>The notebook installs Whisper for speech-to-text and a small Qwen model that picks the best moments. Then FFmpeg cuts, crops and captions the clips.</div>
+  </div>
+</section>
+
+<section>
+  <h2>How to create videos, step by step</h2>
+  <p class="lead">Open the notebook, then tap the five play buttons in order. Let each step finish before you start the next one.</p>
+  <div class="card">
+    <ol class="steps">
+      <li><b>Set up</b>Choose the free <strong>CPU</strong> runtime and run cell 1. It downloads Whisper, FFmpeg tools, face detection and model weights. Wait until it says <strong>Ready</strong>. Keep the tab open, and stop if Colab asks you to pay.</li>
+      <li><b>Add video</b>Pick <strong>1 Phone upload</strong> for an MP4 or MOV up to 250 MB, or <strong>2 Google Drive</strong> for larger files (up to 12 GB). The video should be horizontal, in English, SDR, and H.264 or HEVC. Wait for <strong>Video ready</strong>.</li>
+      <li><b>Find clips</b>Pick <strong>1 Automatic</strong> to transcribe with Whisper. Set <strong>Target clips</strong> (1–5) and, if you like, write a <strong>Direction</strong> in up to 180 characters:
+        <blockquote>Find three clips for somebody who wants to start a business but doesn't know what to sell. Keep the practical advice and the reason behind it together.</blockquote></li>
+      <li><b>Make Reels</b>Pick a style: <code>1</code> bold checklist, <code>2</code> white and red editorial, <code>3</code> phone message, <code>4</code> split screen. Then pick framing: <code>1</code> automatic, <code>2</code> single speaker, <code>3</code> two-person podcast (keeps the full width). Watch each preview.</li>
+      <li><b>Download</b>Save the ZIP of 720×1280 MP4s before you close Colab. Then disconnect and delete the runtime.</li>
+    </ol>
+  </div>
+  <p>To change the look, run <strong>Make Reels</strong> again with a different style number. You keep the same clips. To pick a different moment, run <strong>Find clips</strong> again and put the words you remember hearing into Direction.</p>
+</section>
+
+<section>
+  <h2>Example: a copyright-free sample video</h2>
+  <p class="lead">I made this sample for this guide and release it under <strong>CC0 / public domain</strong>. The narration is computer-generated and the graphics come from a generator, so no third-party footage or music is used. Download it and use it for your first test run.</p>
+  <div class="demo">
+    <div class="card">
+      <span class="tag">Input · 1280×720 · 34 s</span>
+      <video controls preload="metadata" poster="media/poster.jpg" src="media/sample-podcast.mp4"></video>
+      <p style="margin:12px 0 0"><a href="media/sample-podcast.mp4" download>Download sample-podcast.mp4</a> (820 KB)</p>
+    </div>
+    <div class="card">
+      <span class="tag">Output · 720×1280 Reel</span>
+      <video controls preload="metadata" poster="media/reel-poster.jpg" src="media/sample-reel.mp4"></video>
+      <p style="margin:12px 0 0"><a href="media/sample-reel.mp4" download>Download sample-reel.mp4</a></p>
+    </div>
+  </div>
+  <p><small>The vertical clip is a mock-up of the bold checklist style (style 1), with full-width framing (framing 3). Your own run will look a little different.</small></p>
+</section>
+
+<section>
+  <h2>Pros and cons</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3 style="margin-top:0;color:var(--ok)">Pros</h3>
+      <ul class="pro">
+        <li><b>Free.</b> The CPU runtime costs nothing, and there are no subscriptions or watermarks.</li>
+        <li><b>Works on any device.</b> It runs in a phone or Chromebook browser because Google's machine does the work.</li>
+        <li><b>Nothing to install.</b> You don't need to set up Python, FFmpeg or AI models yourself.</li>
+        <li><b>Open and hackable.</b> You can read, change, fork and version the notebook on GitHub.</li>
+        <li><b>Repeatable.</b> The same steps and settings give consistent output for every episode.</li>
+        <li><b>AI built in.</b> Whisper writes the transcript and an open model picks the clips. There are no API keys.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0;color:var(--bad)">Cons</h3>
+      <ul class="con">
+        <li><b>Sessions don't last.</b> Free runtimes disconnect when idle or after a few hours, and the files are deleted.</li>
+        <li><b>CPU is slow.</b> Transcribing a 60-minute episode can take a long time without a GPU.</li>
+        <li><b>Privacy.</b> Your video goes to Google's servers. Mounting Drive can let the notebook read other files.</li>
+        <li><b>Limited editing.</b> There is no timeline, so you can't fine-tune cuts, B-roll or music like in a real editor.</li>
+        <li><b>Limits vary.</b> Free GPU and RAM quotas change, and you can get rate-limited.</li>
+        <li><b>English and horizontal input only</b> in this notebook, and there's no speaker tracking.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>When to use it, where and how</h2>
+  <div class="card" style="overflow-x:auto">
+    <table>
+      <tr><th>Situation</th><th>Use Colab?</th><th>Where / how</th></tr>
+      <tr><td>Repurposing a podcast or interview into 1–5 short clips</td><td>✅ Best fit</td><td>Phone or laptop browser, free CPU runtime, Phone Reels notebook</td></tr>
+      <tr><td>No powerful computer, or you're on a phone or Chromebook</td><td>✅ Yes</td><td>Colab does the heavy work, and you just download the ZIP</td></tr>
+      <tr><td>Batch processing many episodes the same way</td><td>✅ Yes</td><td>Put the videos in Google Drive and use option 2. Consider Colab Pro for longer sessions and a GPU</td></tr>
+      <tr><td>Learning or testing video and AI pipelines (Whisper, FFmpeg, LLMs)</td><td>✅ Yes</td><td>Fork the notebook and change the cells. It's a free lab with nothing to install</td></tr>
+      <tr><td>Confidential, client or unreleased footage</td><td>⚠️ Careful</td><td>Check your policy first. Prefer a local run (Jupyter on your own machine) or an approved cloud</td></tr>
+      <tr><td>Polished brand edits with B-roll, music and colour grading</td><td>❌ No</td><td>Use a timeline editor (DaVinci Resolve, Premiere, CapCut). Colab can make the rough cut first</td></tr>
+      <tr><td>Long 4K or HDR renders, or real-time work</td><td>❌ No</td><td>Use a local GPU workstation or a dedicated render service</td></tr>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Tips</h2>
+  <div class="card">
+    <ul>
+      <li>For a first try, record yourself answering one question for about a minute. Hold the phone sideways and turn HDR off.</li>
+      <li>Use the video file itself, not a YouTube link.</li>
+      <li>Check the first and last words, the names and the captions in each preview before you share.</li>
+      <li>Save the ZIP before you close the tab. A disconnected runtime deletes everything.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+<footer>
+  Sample media © none, released as CC0 1.0 (public domain). ·
+  <a href="https://github.com/rifaterdemsahin/google-collab-for-video">Source on GitHub</a> ·
+  <a href="https://research.google.com/colaboratory/faq.html">Colab FAQ &amp; limits</a>
+</footer>
+</body>
+</html>
