@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>phone-reels-quickstart.md explained — Google Colab for Video</title>
+<meta name="description" content="What the Phone Reels quick-start guide says, why each instruction is there, and how it maps to the notebook.">
+<link rel="stylesheet" href="site.css">
+<style>
+  nav.top{position:sticky;top:0;z-index:8;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:10px;background:rgba(11,16,32,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav.top a{color:var(--ink);text-decoration:none;padding:6px 12px;border-radius:8px;font-size:15px}
+  nav.top a:hover,nav.top a.on{background:rgba(139,92,246,.25)}
+  .why{border-left:4px solid var(--c5);padding:10px 14px;background:rgba(6,182,212,.07);border-radius:0 10px 10px 0;margin:10px 0}
+  .why b{color:#67e8f9}
+  .step{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:start}
+  .step .num{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;animation:pulse 2.6s infinite}
+  .s1{background:var(--c1)}.s2{background:var(--c2)}.s3{background:var(--c3)}.s4{background:var(--c4)}.s5{background:var(--c5)}
+  .step + .step{margin-top:18px}
+  h3{margin:0 0 4px}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<nav class="top">
+  <a href="../">Home</a>
+  <a href="notebook.html">Notebook explained</a>
+  <a class="on" href="quickstart.html">Quick start explained</a>
+  <a href="https://github.com/rifaterdemsahin/google-collab-for-video/blob/main/phone-reels-quickstart.md" target="_blank" rel="noopener">View the file ↗</a>
+</nav>
+<header>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <h1><span>phone-reels-quickstart.md</span><br>explained</h1>
+  <p>This is the one-page guide that comes with the notebook. It tells you what to tap and what to choose. This page explains why each instruction is there, and which part of the code it relates to.</p>
+  <a class="btn" href="https://github.com/rifaterdemsahin/google-collab-for-video/blob/main/phone-reels-quickstart.md" target="_blank" rel="noopener">Read the guide</a>
+  <a class="btn alt" href="notebook.html">How the notebook works</a>
+</header>
+
+<main>
+
+<section class="reveal">
+  <h2>What this file is for</h2>
+  <div class="grid g3">
+    <div class="card"><b>Who reads it</b><br>Someone on a phone who has never used Colab or Python. It assumes nothing except a Google account.</div>
+    <div class="card"><b>What it covers</b><br>Getting the notebook open, the five play buttons, and the choices at each one. Plus three fixes for common problems.</div>
+    <div class="card"><b>What it leaves out</b><br>Technical background and limits. Those are in the notebook's text cells and on the <a href="notebook.html">notebook page</a>, so the quick start stays short.</div>
+  </div>
+  <p><strong>Renamed</strong> from <code>Phone Reels pack.md</code>. "Pack" didn't say what the file is, and the spaces made links and commands fragile. The new name pairs it with <code>phone-reels.ipynb</code>.</p>
+  <p><strong>Rewritten</strong> with a short "You need" line, a "Before you start" table, one heading per step, tables for styles, framing and fixes, a direct "Open in Colab" link, and the free sample video for a first try. HTML comments (<code>&lt;!-- … --&gt;</code>), which GitHub doesn't display, note for maintainers where each rule comes from in the code.</p>
+</section>
+
+<section class="reveal">
+  <h2>Before you start, line by line</h2>
+  <div class="card">
+    <p><b>"Download phone-reels.ipynb, or open it directly"</b></p>
+    <div class="why"><b>Why:</b> the "Open in Colab" link loads the notebook straight from GitHub, so you get the latest version with nothing to download. Uploading the file also works, for example offline or with a modified copy.</div>
+    <p><b>"An MP4 or MOV file, horizontal, in English. A YouTube link won't work"</b></p>
+    <div class="why"><b>Why:</b> <code>info()</code> accepts only MP4/MOV containers with H.264 or HEVC, wider than tall. Whisper is the English-only <code>base.en</code> model. The notebook processes a file, and has no downloader for streaming sites.</div>
+    <p><b>"Hold the phone sideways and turn HDR off"</b></p>
+    <div class="why"><b>Why:</b> vertical input is rejected because the notebook makes vertical clips <em>from</em> wide ones. HDR (PQ, HLG, Dolby Vision) is rejected because it would look washed out once converted to standard H.264. Many phones record HDR by default.</div>
+    <p><b>"Answer one question for about a minute" / use the sample video</b></p>
+    <div class="why"><b>Why:</b> a clip has to be 12–45 seconds, so a one-minute answer gives exactly one good clip, quickly. The <a href="../media/sample-podcast.mp4">CC0 sample</a> lets you try the whole flow before recording anything.</div>
+  </div>
+</section>
+
+<section class="reveal">
+  <h2>The five play buttons</h2>
+  <div class="card">
+    <div class="step"><div class="num s1">1</div><div>
+      <h3>Set up</h3>
+      <p>"Use the free CPU runtime and wait for Ready. Stop if Colab asks you to pay."</p>
+      <div class="why"><b>Why:</b> <code>setup_runtime()</code> refuses GPU and TPU runtimes, because the pinned tools are CPU builds and GPUs can use paid compute units. It downloads about 3 GB of tools and models, so it takes a few minutes. "Ready" is printed only after Whisper and Qwen both pass a self-test.</div>
+    </div></div>
+    <div class="step"><div class="num s2">2</div><div>
+      <h3>Add video</h3>
+      <p>"Phone upload up to 250 MB, or Google Drive up to 12 GB. Drive access also lets the notebook see your other files."</p>
+      <div class="why"><b>Why:</b> the phone file picker reads the whole file before its size can be checked, and big uploads through a browser are slow and can stall. Above 250 MB, Drive is the reliable route. Drive is mounted <strong>read-only</strong> and only the named file is copied. But Colab's Drive permission covers your whole Drive, so the guide says so and offers the private option.</div>
+    </div></div>
+    <div class="step"><div class="num s3">3</div><div>
+      <h3>Find clips</h3>
+      <p>"Choose Automatic. Target clips 1 for a minute, 3 for an interview. Direction says who it's for."</p>
+      <div class="why"><b>Why:</b> Automatic runs Whisper on the full audio, which is the most reliable choice. Uploading captions is a shortcut for experienced users. The clip count is limited to 1–5. Direction words add to a passage's score, and the Direction is also passed to Qwen when it ranks. The example Direction asks for "the practical advice and the reason behind it together", which matches what the scorer rewards: insight words like <em>because</em> and <em>instead</em>, and complete thoughts.</div>
+    </div></div>
+    <div class="step"><div class="num s4">4</div><div>
+      <h3>Make Reels</h3>
+      <p>"Pick a style 1–4 and a framing 1–3. Play each preview and check the opening, last sentence, names and captions."</p>
+      <div class="why"><b>Why:</b> framing 1 crops to a face only if exactly one face shows up consistently in the 5 sample frames. Otherwise it falls back to full width, so it never crops someone out. Framing 3 never crops, which is right for two people or slides. You're asked to check names because speech recognition often misspells them, and the opening and closing words because those are where clip edges are decided.</div>
+    </div></div>
+    <div class="step"><div class="num s5">5</div><div>
+      <h3>Download</h3>
+      <p>"Save the ZIP before you close Colab, then disconnect and delete the session."</p>
+      <div class="why"><b>Why:</b> a Colab runtime is temporary, so everything in it is deleted when it disconnects. Deleting the session yourself also removes your video from Google's machine straight away, instead of waiting for it to time out.</div>
+    </div></div>
+  </div>
+</section>
+
+<section class="reveal">
+  <h2>"If you want to change something"</h2>
+  <div class="card" style="overflow-x:auto">
+    <table>
+      <tr><th>Fix in the guide</th><th>Why it works</th></tr>
+      <tr><td><b>Wrong moment:</b> run Find clips again with words you remember</td><td>Direction words add up to +4 to every passage that contains them, and a new Direction changes Qwen's prompt. The transcript is cached, so a rerun takes seconds, not minutes.</td></tr>
+      <tr><td><b>Different look:</b> download, then rerun Make Reels with another style</td><td>The picks stay in <code>PICKS</code>, and each style is saved as its own <code>Reels-style-N.zip</code>, so nothing gets overwritten. Face samples and loudness readings are reused.</td></tr>
+      <tr><td><b>Colab disconnected:</b> start again from Set up</td><td>A new runtime is a blank machine. The tools have to be downloaded again, and the earlier video and clips are gone.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="reveal">
+  <h2>How the guide and the notebook stay in sync</h2>
+  <p>Each limit in the guide comes from a check in <code>src/phone_reels_engine.py</code>:</p>
+  <div class="card" style="overflow-x:auto">
+    <table>
+      <tr><th>Guide says</th><th>Code that enforces it</th></tr>
+      <tr><td>Phone upload up to 250 MB</td><td><code>PHONE_UPLOAD_LIMIT</code> in <code>add_video()</code></td></tr>
+      <tr><td>Drive up to 12 GB</td><td><code>DRIVE_UPLOAD_LIMIT</code> in <code>add_video()</code></td></tr>
+      <tr><td>Horizontal, SDR, MP4/MOV</td><td><code>info()</code></td></tr>
+      <tr><td>1 to 5 clips, Direction up to 180 characters</td><td><code>find()</code></td></tr>
+      <tr><td>Styles 1–4, framing 1–3</td><td><code>STYLES</code>, <code>FRAMINGS</code>, <code>make()</code></td></tr>
+      <tr><td>Use the CPU runtime</td><td><code>setup_runtime()</code></td></tr>
+    </table>
+  </div>
+  <p>If you change one of these constants, update the guide and the notebook text cells too.</p>
+</section>
+
+</main>
+<footer>
+  <a href="../">Home</a> · <a href="notebook.html">Notebook explained</a> ·
+  <a href="https://github.com/rifaterdemsahin/google-collab-for-video">Source on GitHub</a>
+</footer>
+<script src="site.js"></script>
+</body>
+</html>

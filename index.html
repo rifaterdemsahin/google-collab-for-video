@@ -94,9 +94,11 @@
   <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
   <h1>Make short videos with <span>Google Colab</span></h1>
   <p>Turn a horizontal podcast or interview into captioned 9:16 Reels, Shorts and TikToks. You only need a browser (a phone works) and a free Google account. Nothing to install.</p>
-  <a class="btn" href="https://colab.research.google.com/github/rifaterdemsahin/google-collab-for-video/blob/main/Phone%20Reels.ipynb" target="_blank" rel="noopener">Open in Colab</a>
-  <a class="btn alt" href="Phone%20Reels.ipynb" download>Download notebook</a>
+  <a class="btn" href="https://colab.research.google.com/github/rifaterdemsahin/google-collab-for-video/blob/main/phone-reels.ipynb" target="_blank" rel="noopener">Open in Colab</a>
+  <a class="btn alt" href="phone-reels.ipynb" download>Download notebook</a>
   <a class="btn alt" href="https://github.com/rifaterdemsahin/google-collab-for-video" target="_blank" rel="noopener">GitHub repo</a>
+  <br><a class="btn alt" href="docs/notebook.html">How the notebook works</a>
+  <a class="btn alt" href="docs/quickstart.html">Quick start explained</a>
 </header>
 
 <main>
@@ -125,6 +127,16 @@
     </ol>
   </div>
   <p>To change the look, run <strong>Make Reels</strong> again with a different style number. You keep the same clips. To pick a different moment, run <strong>Find clips</strong> again and put the words you remember hearing into Direction.</p>
+</section>
+
+<section class="reveal">
+  <h2>The files, explained</h2>
+  <p class="lead">Each file has its own page with a detailed walkthrough.</p>
+  <div class="grid g3">
+    <a class="card" href="docs/notebook.html" style="text-decoration:none;color:inherit"><b>phone-reels.ipynb →</b><br>The Colab notebook: every cell, how clips are found, ranked, framed, captioned and encoded, plus caching, safety and the refactor.</a>
+    <a class="card" href="docs/quickstart.html" style="text-decoration:none;color:inherit"><b>phone-reels-quickstart.md →</b><br>The phone guide: what each instruction says, why it's there, and which code enforces it.</a>
+    <a class="card" href="https://github.com/rifaterdemsahin/google-collab-for-video/blob/main/src/phone_reels_engine.py" style="text-decoration:none;color:inherit"><b>src/phone_reels_engine.py ↗</b><br>The commented engine the notebook is built from, with a build script and an equivalence test.</a>
+  </div>
 </section>
 
 <section class="reveal">

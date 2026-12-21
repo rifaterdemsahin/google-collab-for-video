@@ -7,9 +7,12 @@ Turn a horizontal podcast or interview into captioned vertical Reels, Shorts and
 | | |
 |---|---|
 | 🌐 Live guide (Fly.io) | https://google-collab-for-video.fly.dev/ |
-| ▶️ Open the notebook in Colab | https://colab.research.google.com/github/rifaterdemsahin/google-collab-for-video/blob/main/Phone%20Reels.ipynb |
-| 📓 Notebook in this repo | [Phone Reels.ipynb](Phone%20Reels.ipynb) |
-| 📱 Phone quick-start | [Phone Reels pack.md](Phone%20Reels%20pack.md) |
+| ▶️ Open the notebook in Colab | https://colab.research.google.com/github/rifaterdemsahin/google-collab-for-video/blob/main/phone-reels.ipynb |
+| 📓 Notebook in this repo | [phone-reels.ipynb](phone-reels.ipynb) · [explained](https://google-collab-for-video.fly.dev/docs/notebook.html) |
+| 📱 Phone quick-start | [phone-reels-quickstart.md](phone-reels-quickstart.md) · [explained](https://google-collab-for-video.fly.dev/docs/quickstart.html) |
+| 🧠 Engine source (commented) | [src/phone_reels_engine.py](src/phone_reels_engine.py) |
+| 🔧 Notebook build script | [scripts/build_notebook.py](scripts/build_notebook.py) |
+| ✅ Equivalence test | [tests/test_equivalence.py](tests/test_equivalence.py) |
 | 🎬 Sample input video (CC0) | [media/sample-podcast.mp4](media/sample-podcast.mp4) · [live](https://google-collab-for-video.fly.dev/media/sample-podcast.mp4) |
 | 📲 Sample vertical Reel | [media/sample-reel.mp4](media/sample-reel.mp4) · [live](https://google-collab-for-video.fly.dev/media/sample-reel.mp4) |
 | 💻 GitHub repo | https://github.com/rifaterdemsahin/google-collab-for-video |
@@ -18,9 +21,32 @@ Turn a horizontal podcast or interview into captioned vertical Reels, Shorts and
 
 The live guide has an animated colour-shifting header, gradient text, scroll-reveal sections, colour-coded steps and a scroll progress bar. Animations switch off automatically when *reduce motion* is turned on.
 
+## Files
+
+| File | What it is | Explained |
+|---|---|---|
+| `phone-reels.ipynb` | The Colab notebook: 6 text cells and 5 play-button code cells (Set up, Add video, Find clips, Make Reels, Download). Renamed from `Phone Reels.ipynb` | [docs/notebook.html](https://google-collab-for-video.fly.dev/docs/notebook.html) |
+| `phone-reels-quickstart.md` | One-page phone guide: what to tap and choose, plus quick fixes. Renamed from `Phone Reels pack.md` | [docs/quickstart.html](https://google-collab-for-video.fly.dev/docs/quickstart.html) |
+| `src/phone_reels_engine.py` | All the notebook logic, refactored into 7 commented sections with docstrings and named constants. **Edit this, not the notebook** | [docs/notebook.html](https://google-collab-for-video.fly.dev/docs/notebook.html#refactor) |
+| `scripts/build_notebook.py` | Copies the engine into the notebook's Set up cell and regenerates the short cells. `--check` fails if the notebook is stale | |
+| `tests/test_equivalence.py` | Runs the original notebook code (from git history) next to the refactored engine and checks they give identical results, including real ffmpeg renders | |
+| `index.html`, `docs/` | The guide website | [live](https://google-collab-for-video.fly.dev/) |
+| `media/` | CC0 sample video and example Reel | |
+
+### Changing the notebook
+
+```bash
+# 1. edit src/phone_reels_engine.py
+# 2. confirm behaviour is unchanged (needs pillow, numpy, matplotlib, ffmpeg)
+python tests/test_equivalence.py
+# 3. rebuild the notebook and check it is in sync
+python scripts/build_notebook.py
+python scripts/build_notebook.py --check
+```
+
 ## How to use Google Colab to create videos
 
-1. **Open the notebook.** Use the *Open in Colab* link above. You can also go to [colab.research.google.com](https://colab.research.google.com/), choose **Upload notebook** and pick `Phone Reels.ipynb`. Choose the free **CPU** runtime.
+1. **Open the notebook.** Use the *Open in Colab* link above. You can also go to [colab.research.google.com](https://colab.research.google.com/), choose **Upload notebook** and pick `phone-reels.ipynb`. Choose the free **CPU** runtime.
 2. **Set up.** Run cell 1 and wait for **Ready**. It installs Whisper, FFmpeg tools, face detection and a small Qwen model.
 3. **Add video.** Pick **1 Phone upload** for files up to 250 MB, or **2 Google Drive** for files up to 12 GB. The video should be a horizontal English MP4 or MOV, SDR, H.264 or HEVC.
 4. **Find clips.** Pick **1 Automatic** to transcribe with Whisper. Set **Target clips** (1–5) and, if you like, write a **Direction** in up to 180 characters. For example:
@@ -68,7 +94,7 @@ To change the look, run **Make Reels** again with another style number. To pick 
 
 ## Deploying the guide site
 
-The site is a static `index.html` served by nginx on Fly.io (see `Dockerfile` and `fly.toml`):
+The site is a static `index.html` plus `docs/` pages, served by nginx on Fly.io (see `Dockerfile` and `fly.toml`):
 
 ```bash
 fly deploy --ha=false
